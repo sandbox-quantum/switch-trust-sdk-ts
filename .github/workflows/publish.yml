@@ -229,6 +229,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            CHANGELOG.md
+            Makefile
+          sparse-checkout-cone-mode: false
       - name: Download audit reports
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -245,5 +252,11 @@ jobs:
           TAG: ${{ github.ref_name }}
           DIST_TAG: ${{ needs.verify.outputs.dist_tag }}
         run: |
+          notes="$RUNNER_TEMP/release-notes.md"
+          notes_args=(--notes-file "$notes")
+          if ! make -s --no-print-directory release-notes VERSION="${TAG#v}" > "$notes"; then
+            echo "::warning::make release-notes failed for ${TAG#v} (see the error above); using generated notes"
+            notes_args=(--generate-notes)
+          fi
           files=(audit/release/* audit/pnpm-lock.yaml package/tarball.sha256)
-          gh release create "$TAG" "${files[@]}" --verify-tag --title "$TAG" --generate-notes ${DIST_TAG:+--prerelease} -R "$GITHUB_REPOSITORY"
+          gh release create "$TAG" "${files[@]}" --verify-tag --title "$TAG" "${notes_args[@]}" ${DIST_TAG:+--prerelease} -R "$GITHUB_REPOSITORY"

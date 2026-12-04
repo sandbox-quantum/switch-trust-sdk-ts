@@ -27,6 +27,8 @@ export {
 } from './guardrails.js';
 export { ADKGuardrailsPlugin } from './plugins/adk.js';
 export { LangChainGuardrailsMiddleware } from './plugins/langchain.js';
+export { ClaudeAgentSdkGuardrailsPlugin } from './plugins/claude-agent-sdk.js';
+export type { GuardrailBlock } from './plugins/claude-agent-sdk.js';
 
 declare const __SWITCH_TRUST_VERSION__: string;
 export const VERSION = typeof __SWITCH_TRUST_VERSION__ !== 'undefined' ? __SWITCH_TRUST_VERSION__ : '0.0.0-dev';

@@ -6,6 +6,7 @@ export default defineConfig({
     index: 'src/index.ts',
     'plugins/adk': 'src/plugins/adk.ts',
     'plugins/langchain': 'src/plugins/langchain.ts',
+    'plugins/claude-agent-sdk': 'src/plugins/claude-agent-sdk.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,

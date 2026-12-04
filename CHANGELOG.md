@@ -10,6 +10,36 @@ under for versions 0.3.0 to 0.4.1.
 
 ## @sandboxaq/switch-trust-sdk-ts
 
+### 0.6.1
+
+#### Security
+
+- Replaced the trailing-slash regex (`/\/+$/`) applied to gateway and base URLs
+  with a linear-time `stripTrailingSlashes()` helper, which removes a
+  polynomial-backtracking (ReDoS) pattern flagged by CodeQL.
+- Raised the dev-dependency floors for `zod` (`>=4.6.6`), `vite` (`>=8.1.6`)
+  and `ws` (`>=8.23.0`) to clear high-severity advisories. They are build and
+  test tooling only and are not shipped in the package.
+
+### 0.6.0
+
+#### Added
+
+- `ClaudeAgentSdkGuardrailsPlugin` (`plugins/claude-agent-sdk`) for routing
+  Claude Agent SDK one-shot `query()` traffic through the Switch Trust
+  guardrails proxy via `ANTHROPIC_BASE_URL`/`ANTHROPIC_CUSTOM_HEADERS`.
+  `ClaudeSDKClient`/streaming-input `query()` are not yet supported. The
+  returned `env` clears `CLAUDE_CODE_USE_VERTEX`/`_BEDROCK` (and the other
+  provider-routing variables) and `CLAUDE_CODE_OAUTH_TOKEN`, which would
+  otherwise make the CLI ignore `ANTHROPIC_BASE_URL` and skip guardrails.
+  `ClaudeAgentSdkGuardrailsPlugin.detectBlock()` returns a `GuardrailBlock`
+  (policy and findings) from a blocked `query()`'s assistant message, result
+  message, or thrown error.
+
+#### Changed
+
+- Removed `api.flintai.dev` and `app.flintai.dev` from the default gateway host allowlist.
+
 ### 0.5.2
 
 #### Security

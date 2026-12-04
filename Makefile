@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 
-.PHONY: package-check release-audit license-check sbom vuln-scan secret-scan
+.PHONY: package-check release-audit license-check sbom vuln-scan secret-scan release-notes
 
 CDXGEN_VERSION := 12.8.3
 PUBLINT_VERSION := 0.3.23
@@ -20,6 +20,10 @@ package-check:
 # ---------------------------------------------------------------------------
 # Release audit
 # ---------------------------------------------------------------------------
+
+release-notes:
+	@test -n "$(VERSION)" || { echo "usage: make release-notes VERSION=<version>" >&2; exit 2; }
+	@awk -v h="### $(VERSION)" '$$0 == h {f = 1; next} f && /^##?#? / {exit} f {print; if ($$0 ~ /[^[:space:]]/) n = 1} END {if (!n) {print "CHANGELOG.md has no text under " h > "/dev/stderr"; exit 1}}' CHANGELOG.md
 
 release-audit: license-check sbom vuln-scan secret-scan
 	@echo ""

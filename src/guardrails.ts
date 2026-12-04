@@ -56,7 +56,7 @@ const ENV_VARS_FALLBACK: Record<string, string> = {
 
 const _ALLOWED_HOSTS_ENV = 'SWITCH_TRUST_ALLOWED_GATEWAY_HOSTS';
 const _ALLOWED_HOSTS_ENV_FALLBACK = 'FLINTAI_ALLOWED_GATEWAY_HOSTS';
-const _DEFAULT_ALLOWED_GATEWAY_HOSTS: ReadonlySet<string> = new Set(['api.switchagents.ai', 'api.flintai.dev', 'app.flintai.dev']);
+const _DEFAULT_ALLOWED_GATEWAY_HOSTS: ReadonlySet<string> = new Set(['api.switchagents.ai']);
 
 function _isLoopback(hostname: string): boolean {
   return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
@@ -141,6 +141,13 @@ export function detectProvider(): Provider | null {
   return found.length === 1 ? found[0][1] : null;
 }
 
+/** Strip trailing `/` characters. A loop, not `/\/+$/`, which backtracks quadratically on long runs of `/`. */
+export function stripTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url.charCodeAt(end - 1) === 47) end--;
+  return url.slice(0, end);
+}
+
 function validateGuardrailsParams(gatewayUrl: string, apiKey: string, allowInsecureGateway = false): string {
   let parsed: URL;
   try {
@@ -212,7 +219,7 @@ function validateGuardrailsParams(gatewayUrl: string, apiKey: string, allowInsec
     throw new Error('api_key must be a non-empty string');
   }
 
-  return gatewayUrl.replace(/\/+$/, '');
+  return stripTrailingSlashes(gatewayUrl);
 }
 
 export function checkOptionalGuardrailsParams(gatewayUrl: string | null | undefined, apiKey: string | null | undefined): boolean {

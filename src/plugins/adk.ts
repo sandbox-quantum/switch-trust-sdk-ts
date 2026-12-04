@@ -2,7 +2,7 @@ import { SwitchTrustPlugin } from './index.js';
 import { validateAndBuildConfig, resolveOnInit, effectiveRequireGuardrails } from './provider-base.js';
 import { loadModule } from '../module-loader.js';
 import type { SwitchTrustClient } from '../core.js';
-import { SwitchTrustGuardrailsError, warnGuardrailsDisabled, type GuardrailsConfig } from '../guardrails.js';
+import { SwitchTrustGuardrailsError, stripTrailingSlashes, warnGuardrailsDisabled, type GuardrailsConfig } from '../guardrails.js';
 
 export class ADKGuardrailsPlugin extends SwitchTrustPlugin {
   override name = 'adk-guardrails';
@@ -76,7 +76,7 @@ export class ADKGuardrailsPlugin extends SwitchTrustPlugin {
 
   private _buildContentConfig(config: GuardrailsConfig): void {
     this._baseHeaders = { ...config.headers };
-    const httpBase = { baseUrl: config.baseUrl.replace(/\/+$/, '') + '/', headers: { ...config.headers } };
+    const httpBase = { baseUrl: stripTrailingSlashes(config.baseUrl) + '/', headers: { ...config.headers } };
 
     let GenerateContentConfig: new (opts: unknown) => unknown;
     let HttpOptions: new (opts: unknown) => unknown;
@@ -151,7 +151,7 @@ export class ADKGuardrailsPlugin extends SwitchTrustPlugin {
 
     let validatedBaseUrl: string | undefined;
     if (effectiveRequireGuardrails(this._requireGuardrails) && this._config) {
-      const normalize = (url: string): string => url.replace(/\/+$/, '');
+      const normalize = (url: string): string => stripTrailingSlashes(url);
       const expectedBaseUrl = normalize(this._config.baseUrl);
       const requestBaseUrl = httpOptions.baseUrl;
       validatedBaseUrl = typeof requestBaseUrl === 'string' ? requestBaseUrl : undefined;
