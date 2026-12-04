@@ -1,6 +1,6 @@
 {
   "name": "@sandboxaq/switch-trust-sdk-ts",
-  "version": "0.5.2",
+  "version": "0.6.1",
   "description": "Lightweight SDK for routing AI agent LLM traffic through a guardrails proxy",
   "repository": {
     "type": "git",
@@ -40,6 +40,16 @@
         "types": "./dist/plugins/langchain.d.cts",
         "default": "./dist/plugins/langchain.cjs"
       }
+    },
+    "./plugins/claude-agent-sdk": {
+      "import": {
+        "types": "./dist/plugins/claude-agent-sdk.d.ts",
+        "default": "./dist/plugins/claude-agent-sdk.js"
+      },
+      "require": {
+        "types": "./dist/plugins/claude-agent-sdk.d.cts",
+        "default": "./dist/plugins/claude-agent-sdk.cjs"
+      }
     }
   },
   "files": [
@@ -59,6 +69,7 @@
     "pack:verify": "npm pack && shasum -a 256 *.tgz && npm publish --dry-run"
   },
   "peerDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.150",
     "@anthropic-ai/sdk": "^0.100.1",
     "@google/adk": "^1.2.0",
     "@google/genai": "^2.8.0",
@@ -70,6 +81,9 @@
     "openai": "^6.41.0"
   },
   "peerDependenciesMeta": {
+    "@anthropic-ai/claude-agent-sdk": {
+      "optional": true
+    },
     "openai": {
       "optional": true
     },
@@ -109,7 +123,7 @@
     "tsx": "^4.19.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.8",
-    "zod": "^4.4.3"
+    "zod": "^4.6.6"
   },
   "engines": {
     "node": ">=18"

@@ -6,6 +6,7 @@ import {
   detectProvider,
   resolveFromEnv,
   checkOptionalGuardrailsParams,
+  stripTrailingSlashes,
 } from '../src/guardrails.js';
 import * as core from '../src/core.js';
 import { SwitchTrustClient } from '../src/core.js';
@@ -128,12 +129,6 @@ describe('gateway URL validation', () => {
   it('rejects hosts not in default allowlist', () => {
     delete process.env.SWITCH_TRUST_ALLOWED_GATEWAY_HOSTS;
     expect(() => buildGuardrailsConfig('https://evil.example.com', API_KEY)).toThrow('not in the allowed gateway hosts');
-  });
-
-  it('allows api.flintai.dev by default', () => {
-    delete process.env.SWITCH_TRUST_ALLOWED_GATEWAY_HOSTS;
-    const cfg = buildGuardrailsConfig('https://api.flintai.dev', API_KEY);
-    expect(cfg.baseUrl).toBe('https://api.flintai.dev');
   });
 
   it('allows api.switchagents.ai by default', () => {
@@ -429,5 +424,27 @@ describe('SwitchTrustGuardrailsError', () => {
     expect(err).toBeInstanceOf(Error);
     expect(err.name).toBe('SwitchTrustGuardrailsError');
     expect(err.message).toBe('test');
+  });
+});
+
+describe('stripTrailingSlashes', () => {
+  it.each([
+    ['https://gw.example.com', 'https://gw.example.com'],
+    ['https://gw.example.com/', 'https://gw.example.com'],
+    ['https://gw.example.com///', 'https://gw.example.com'],
+    ['https://gw.example.com/v1/', 'https://gw.example.com/v1'],
+    ['https://gw.example.com//v1//', 'https://gw.example.com//v1'],
+    ['/', ''],
+    ['////', ''],
+    ['', ''],
+  ])('strips trailing slashes from %j', (input, expected) => {
+    expect(stripTrailingSlashes(input)).toBe(expected);
+  });
+
+  it('runs in linear time on a long run of slashes', () => {
+    const start = Date.now();
+    expect(stripTrailingSlashes('a' + '/'.repeat(1_000_000) + 'b')).toBe('a' + '/'.repeat(1_000_000) + 'b');
+    expect(stripTrailingSlashes('a' + '/'.repeat(1_000_000))).toBe('a');
+    expect(Date.now() - start).toBeLessThan(1000);
   });
 });

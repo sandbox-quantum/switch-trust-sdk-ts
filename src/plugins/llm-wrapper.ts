@@ -1,4 +1,4 @@
-import { type GuardrailsConfig, type Provider, PROVIDER_PATH_MAP, SwitchTrustGuardrailsError } from '../guardrails.js';
+import { type GuardrailsConfig, type Provider, PROVIDER_PATH_MAP, SwitchTrustGuardrailsError, stripTrailingSlashes } from '../guardrails.js';
 import * as core from '../core.js';
 import { loadModule, loadModuleVersion } from '../module-loader.js';
 
@@ -497,7 +497,7 @@ function applyGoogleConfig(client: unknown, baseUrl: string, headers: Record<str
     httpOptions.headers = { ...headers };
   }
   // Google GenAI joins request paths against baseUrl; keep the trailing slash.
-  httpOptions.baseUrl = baseUrl.replace(/\/+$/, '') + '/';
+  httpOptions.baseUrl = stripTrailingSlashes(baseUrl) + '/';
 }
 
 const PROVIDER_APPLIERS: Record<string, (client: unknown, baseUrl: string, headers: Record<string, string>, requireGuardrails: boolean) => void> = {
@@ -641,7 +641,7 @@ function applyLangchainGoogle(model: Record<string, unknown>, baseUrl: string, h
   mergeInto(merged, headers);
 
   // generative-ai builds `${baseUrl}/${apiVersion}/…`; strip trailing slash.
-  requestOptions.baseUrl = baseUrl.replace(/\/+$/, '');
+  requestOptions.baseUrl = stripTrailingSlashes(baseUrl);
   requestOptions.customHeaders = merged;
 
   _saveRestorer(model, () => {
